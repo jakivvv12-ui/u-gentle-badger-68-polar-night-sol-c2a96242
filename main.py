@@ -67,7 +67,7 @@ def push(bar):
     if s is None:
         s = Series()
         series[bar["symbol"]] = s
-    close = bar["c"]
+    close = int(bar["c"])
     s.fast.step(close)
     s.slow.step(close)
     s.closes.append(close)
