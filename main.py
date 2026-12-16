@@ -21,11 +21,11 @@ import makefun_bars as mb
 FAST = 12
 SLOW = 48
 MOM_BARS = 24
-REBALANCE = 6
-BREADTH_MIN = 3
+REBALANCE = 8
+BREADTH_MIN = 4
 TOP_N = 4
 TREND_WEIGHT_BPS = 2500
-DIP_PCT = 0.015
+DIP_PCT = 0.02
 DIP_WEIGHT_BPS = 2000
 DIP_STOP = 0.05
 DIP_MAX_BARS = 24
@@ -99,7 +99,7 @@ def on_batch(state, batch):
         if h is None:
             return
         orders.append({"side": "sell", "symbol": sym, "qty": h.qty,
-                       "max_slippage_bps": 100, "client_id": state.client_id()})
+                       "max_slippage_bps": 200, "client_id": state.client_id()})
         del held[sym]
         dip_bought_at.pop(sym, None)
 
@@ -110,7 +110,7 @@ def on_batch(state, batch):
             return False
         orders.append({"side": "buy", "symbol": sym,
                        "notional_quote_units": notional,
-                       "max_slippage_bps": 100, "client_id": state.client_id()})
+                       "max_slippage_bps": 200, "client_id": state.client_id()})
         return True
 
     # Hard stop + dip exits first (value-based: quote units vs cost).
