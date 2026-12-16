@@ -58,6 +58,7 @@ class Series:
 
 series = {}
 dip_bought_at = {}
+peaks = {}
 bar_count = 0
 floor_done = False
 
@@ -102,6 +103,7 @@ def on_batch(state, batch):
                        "max_slippage_bps": 200, "client_id": state.client_id()})
         del held[sym]
         dip_bought_at.pop(sym, None)
+        peaks.pop(sym, None)
 
     def buy(sym, weight_bps):
         room = state.weight_room(sym)
@@ -122,6 +124,14 @@ def on_batch(state, batch):
         if cost and value <= cost * (1 - HARD_STOP):
             sell_all(sym)
             continue
+        # Trailing stop on trend positions: after a >2% gain, exit 6% off the peak.
+        if sym not in dip_bought_at and cost:
+            peak = peaks.get(sym, value)
+            peak = max(peak, value)
+            peaks[sym] = peak
+            if peak >= cost * 1.02 and value <= peak * 0.94:
+                sell_all(sym)
+                continue
         if sym in dip_bought_at:
             if price >= (s.fast.value or price):
                 sell_all(sym)
